@@ -1,0 +1,66 @@
+---
+title: Security Tweaks
+description: These tweaks aim to enhance Windows' security, upon its defaults.
+actions:
+  # ================================================================
+  # block-anonymous-enum-sam.yml — Blocks Anonymous Enumeration of SAM Accounts
+  # ================================================================
+  # https://www.stigviewer.com/stig/microsoft_windows_10/2022-04-08/finding/V-220929
+  - !registryValue:
+    path: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa'
+    value: 'RestrictAnonymousSAM'
+    data: '1'
+    type: REG_DWORD
+
+  # ================================================================
+  # disable-remote-assistance.yml — Disable Remote Assistance
+  # ================================================================
+  # Remote Assistance is an unused and potentially vulnerable feature, so it is disabled
+  - !registryValue:
+    path: 'HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance'
+    value: 'fAllowFullControl'
+    data: '0'
+    type: REG_DWORD
+  - !registryValue:
+    path: 'HKLM\SYSTEM\CurrentControlSet\Control\Remote Assistance'
+    value: 'fAllowToGetHelp'
+    data: '0'
+    type: REG_DWORD
+  - !powerShell:
+    command: "Set-NetFirewallRule -Group '@FirewallAPI.dll,-33002' -Enabled False -ErrorAction SilentlyContinue"
+
+  # ================================================================
+  # disable-smartscreen.yml — Disable SmartScreen
+  # ================================================================
+  # SmartScreen values owned by the NoDefender component manifest
+  # (Microsoft-Windows-SmartScreen): EnableSmartScreen=0,
+  # Explorer\SmartScreenEnabled=Off, Attachments\ScanWithAntiVirus=1.
+  # CBS writes them at commit time, so they must not be repeated here.
+  # Only makes sense when a third-party antivirus already handles this layer.
+  # Shell / Explorer reputation prompt
+  - !registryValue:
+    path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System'
+    value: 'ShellSmartScreenLevel'
+    data: 'Warn'
+    type: REG_SZ
+
+  # Attachment manager: keep the zone information, disable the extra scan prompt
+  - !registryValue:
+    path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Attachments'
+    value: 'SaveZoneInformation'
+    data: '1'
+    type: REG_DWORD
+
+  # Legacy Phishing Filter (IE engine, still used by some shells)
+  - !registryValue:
+    path: 'HKLM\SOFTWARE\Microsoft\Internet Explorer\PhishingFilter'
+    value: 'EnabledV9'
+    data: '0'
+    type: REG_DWORD
+
+  # "Security and maintenance" toast
+  - !registryValue:
+    path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.SecurityAndMaintenance'
+    value: 'Enabled'
+    data: '0'
+    type: REG_DWORD

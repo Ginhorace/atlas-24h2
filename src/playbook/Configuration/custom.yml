@@ -1,0 +1,95 @@
+---
+title: Root Playbook File
+description: Runs all of the Playbook files
+actions:
+  # some changes requires default user access. loading the hive before everything else is required
+  - !writeStatus: { status: "Loading default user hive" }
+  - !powerShell:
+    command: 'reg load HKU\AME_UserHive_Default C:\Users\Default\NTUSER.DAT'
+    oobe: false
+    wait: true
+  - !writeStatus: { status: "Deleting old AtlasOS folders" }
+  - !powerShell:
+    command: '.\install\Delete_AtlasOS_Folders.ps1'
+    exeDir: true
+    onUpgrade: true
+    wait: true
+    oobe: false
+    runas: currentUserElevated
+
+  - !writeStatus: { status: "Copying files" }
+  - !powerShell:
+    command: '.\install\Deploy_Atlas_Modules.ps1'
+    weight: 10
+    wait: true
+    exeDir: true
+    handleExitCodes: { "!0": halt }
+
+  # Keep Windows Update quiet while the playbook runs, so a scan/download cannot
+  # lock the servicing stack in the middle of DISM / CBS / AppX operations.
+  # TrustedInstaller is deliberately NOT touched: DISM and the CBS packages need it.
+  - !writeStatus: { status: "Pausing Windows Update" }
+  - !service: {name: 'wuauserv', operation: stop, ignoreErrors: true}
+  - !service: {name: 'UsoSvc', operation: stop, ignoreErrors: true}
+  - !service: {name: 'DoSvc', operation: stop, ignoreErrors: true}
+  - !service: {name: 'BITS', operation: stop, ignoreErrors: true}
+
+  # Prevent annoying notifications during deployment
+  - !writeStatus: { status: "Disabling notifications during deployment" }
+  - !cmd:
+    command: 'install\Disable_Notifications.cmd'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+
+  # Configure PowerShell first so that other PowerShell scripts work
+  # NGEN - .NET assemblies PowerShell optimization
+  - !writeStatus: { status: "Optimizing PowerShell" }
+  - !task: { path: 'tweaks\script-ngen.yml' }
+  - !task: { path: 'tweaks\config-powershell.yml' }
+
+  # Disk Cleanup is run first so it can run in the background
+  - !writeStatus: { status: "Cleaning up" }
+  - !powerShell:
+    command: '.\install\Cleanup.ps1'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+
+  # Set hidden Settings pages
+  # Done before everything else as scripts will overwrite it
+  - !writeStatus: { status: "Hiding Settings pages" }
+  - !task: { path: 'tweaks\set-hidden-settings-pages.yml' }
+
+  # Main tasks
+  - !task: { path: 'atlas\start.yml' }
+  - !task: { path: 'atlas\services.yml' }
+  - !task: { path: 'atlas\components.yml' }
+  - !task: { path: 'atlas\appx.yml' }
+  - !task: { path: 'atlas\default.yml' }
+  - !task: { path: 'atlas\revert.yml' }
+  - !task: { path: "tweaks.yml" }
+
+  # Set hives to HKU default user
+  - !writeStatus: { status: "Applying hives..." }
+  - !powerShell:
+    command: '.\install\Apply_Default_Hive.ps1'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+
+  # Unloading the hive
+  - !writeStatus: { status: "Unloading default user hive" }
+  - !powerShell:
+    command: 'reg unload HKU\AME_UserHive_Default'
+    oobe: false
+    wait: true
+
+  # Set PowerShell execution policy to RemoteSigned from the previous "Unrestricted"
+  # This allows Atlas folder scripts (local) to run while requiring signatures for downloaded scripts
+  - !writeStatus: { status: "Securing PowerShell execution policy" }
+  - !registryValue:
+    path: 'HKLM\SOFTWARE\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell'
+    value: 'ExecutionPolicy'
+    data: 'RemoteSigned'
+    type: REG_SZ

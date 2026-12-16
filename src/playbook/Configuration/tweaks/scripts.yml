@@ -1,0 +1,77 @@
+---
+title: Scripts
+description: Runs external PowerShell or batch scripts for more advanced operations.
+actions:
+  # ================================================================
+  # edge-ai-policies.yml — Disable Edge AI Features
+  # ================================================================
+  # Turns off Edge Copilot page context, Entra Copilot context, the M365 Copilot chat
+  # icon, AI history search, the local foundation model, built-in AI APIs, AI generated
+  # themes, DevTools AI, inline Compose and Copilot browsing history sharing.
+  # 禁用 Edge AI 由 Settings 默认项完成；仅取消选项时移除策略
+  - !powerShell:
+    command: |
+      Import-Module (Join-Path $env:windir 'AtlasModules\Scripts\Modules\Settings\Settings.psm1') -Force
+      Set-AtlasSetting -Name EdgeAI -Mode Enabled
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    option: '!edge-ai-disable'
+    handleExitCodes: { "!0": halt }
+
+  # ================================================================
+  # script-edge-bloat.yml — Edge Bloat Settings
+  # 精简 Edge 由 Settings 默认项完成；仅取消选项时移除策略
+  # ================================================================
+  - !powerShell:
+    command: |
+      Import-Module (Join-Path $env:windir 'AtlasModules\Scripts\Modules\Settings\Settings.psm1') -Force
+      Set-AtlasSetting -Name EdgeBloat -Mode Enabled
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    option: '!edge-bloat-disable'
+    handleExitCodes: { "!0": halt }
+
+  # ================================================================
+  # script-core-isolation.yml — Disable Core Isolation (applied by default)
+  # ================================================================
+  - !powerShell:
+    command: '& .\Scripts\ScriptWrappers\Config_VBS.ps1 -DisableAllVBS'
+    wait: true
+    exeDir: true
+
+  # ================================================================
+  # script-devices.yml — Disable Devices
+  # ================================================================
+  # ms_msclient / ms_server are kept bound so the SMB server stays usable
+  - !powerShell: {command: 'Disable-NetAdapterBinding -Name "*" -ComponentID ms_lldp, ms_lltdio, ms_rspndr'}
+  - !powerShell:
+    command: '.\install\Disable_PnP.ps1'
+    exeDir: true
+    wait: true
+
+  # ================================================================
+  # script-pfp.yml — Set Profile Pictures (onUpgrade moved to action)
+  # ================================================================
+  - !powerShell:
+    command: '.\install\Set_Profile_Pictures.ps1'
+    exeDir: true
+    wait: true
+    onUpgrade: false
+
+  # ================================================================
+  # script-backup2.yml — Backup Atlas Services and Drivers
+  # ================================================================
+  - !powerShell:
+    command: '.\install\Backup_Services.ps1 -Type Atlas'
+    wait: true
+    exeDir: true
+
+  # ================================================================
+  # script-clientcbs.yml — Modify Client.CBS
+  # ================================================================
+  - !powerShell:
+    command: '.\install\Patch_ClientCBS.ps1'
+    exeDir: true
+    wait: true

@@ -1,0 +1,36 @@
+# Line endings mirror .editorconfig. Text types are listed explicitly so git
+# never has to guess; everything else keeps its original bytes.
+
+# LF - config, docs, shell
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.json    text eol=lf
+*.jsonc   text eol=lf
+*.xml     text eol=lf
+*.conf    text eol=lf
+*.md      text eol=lf
+*.sh      text eol=lf
+
+# CRLF - Windows-native text
+*.ps1     text eol=crlf
+*.psm1    text eol=crlf
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+*.url     text eol=crlf
+*.theme   text eol=crlf
+
+# .reg is NOT uniform: some files are UTF-16 LE with BOM, others plain
+# UTF-8/ASCII. Any CRLF translation corrupts the UTF-16 ones, so git must
+# keep every .reg byte-for-byte.
+*.reg     -text
+
+# Binaries and archives
+*.png     -text
+*.ico     -text
+*.lnk     -text
+*.exe     -text
+*.dll     -text
+*.pyd     -text
+*.cab     -text
+*.zip     -text
+*.apbx    -text

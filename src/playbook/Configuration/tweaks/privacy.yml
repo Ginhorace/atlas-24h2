@@ -1,0 +1,310 @@
+---
+title: Privacy Tweaks
+description: Tweaks for disabling spying/tracking on Windows so that you have more privacy.
+actions:
+  # ================================================================
+  # config-app-permissions.yml — Configure App Permissions
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics', value: 'Value', data: 'Deny', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location', value: 'Value', data: 'Deny', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation', value: 'Value', data: 'Deny', type: REG_SZ}
+
+  # ================================================================
+  # disable-activity-feed.yml — Disable Activity Feed
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'EnableActivityFeed', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-experimentation.yml — Disable Experimentation
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\System\AllowExperimentation', value: 'Value', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-lockscreen-camera.yml — Disable Lockscreen Camera
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization', value: 'NoLockScreenCamera', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # disable-online-speech-recognition.yml — Disable Online Speech Recognition
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy', value: 'HasAccepted', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-pca.yml — Disable Program Compatibility Assistant (PCA)
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'AITEnable', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'AllowTelemetry', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisableEngine', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisableInventory', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisablePCA', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat', value: 'DisableUAR', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # disable-perf-track.yml — Disable Performance Track
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WDI\{9c5a40da-b965-4fc3-8781-88dd50a6299d}', value: 'ScenarioExecutionEnabled', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-privacy-experience.yml — Disable OOBE Privacy Experience
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OOBE', value: 'DisablePrivacyExperience', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # disable-recall-snap.yml — Disable Recall Snapshots (24H2+)
+  # ================================================================
+  # builds >=22000 is moved from the file level to each action.
+  - !powerShell:
+    command: |
+      Import-Module (Join-Path $env:windir 'AtlasModules\Scripts\Modules\Settings\Settings.psm1') -Force
+      Set-AtlasSetting -Name Recall -Mode Disabled
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    option: 'windows-ai-disable'
+    builds: [ '>=22000' ]
+    handleExitCodes: { "!0": halt }
+  # Drops the Recall feature payload; ignored on builds without the feature.
+  - !run: {exe: 'DISM.exe', args: '/Online /Disable-Feature /FeatureName:Recall /NoRestart', weight: 30, ignoreErrors: true, option: 'windows-ai-disable', builds: [ '>=22000' ]}
+
+  # ================================================================
+  # disable-windows-ai.yml — Disable Windows AI Features
+  # ================================================================
+  # Windows 11 Notepad AI features (Rewrite / Summarize / Cowriter)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\WindowsNotepad', value: 'DisableAIFeatures', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  # AI Fabric service used by on-device AI components
+  - !service: {name: 'WSAIFabricSvc', operation: change, startup: 4, ignoreErrors: true, option: 'windows-ai-disable'}
+
+  # ================================================================
+  # windows-ai-policies.yml — Disable Windows AI Policies
+  # ================================================================
+  # Turns off Copilot, Click to Do, Windows AI agents, generative AI, Paint AI
+  # features and consumer AI content. Every action is gated behind "windows-ai-disable".
+  # Click to Do: AI actions over screen content, no master switch in Settings
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableClickToDo', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  # Settings agent (AI assistant inside the Settings app)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableSettingsAgent', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  # Windows AI agents: local connectors, workspaces, remote connectors
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableAgentConnectors', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableAgentWorkspaces', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'DisableRemoteAgentConnectors', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  # Copilot runtime
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsAI', value: 'AllowCopilotRuntime', data: '0', type: REG_DWORD, option: 'windows-ai-disable'}
+  # App permissions: 2 = force deny, 0 = the user decides
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', value: 'LetAppsAccessGenerativeAI', data: '2', type: REG_DWORD, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', value: 'LetAppsAccessSystemAIModels', data: '2', type: REG_DWORD, option: 'windows-ai-disable'}
+  # Consent store mirrors so Settings shows the same state as the policy above.
+  # Denying system AI models breaks text extraction in Snipping Tool and other OCR paths.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\generativeAI', value: 'Value', data: 'Deny', type: REG_SZ, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels', value: 'Value', data: 'Deny', type: REG_SZ, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\systemAIModels', value: 'RecordUsageData', data: '0', type: REG_DWORD, option: 'windows-ai-disable'}
+  # Paint: image creator, cocreator, generative fill/erase, remove background
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableImageCreator', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableCocreator', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableGenerativeFill', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableGenerativeErase', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Paint', value: 'DisableRemoveBackground', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  # Consumer AI content in account state / recommendations
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent', value: 'DisableConsumerAccountStateContent', data: '1', type: REG_DWORD, option: 'windows-ai-disable'}
+  # Dedicated Copilot hardware key: empty REG_SZ disables the key mapping
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\CopilotKey', value: 'SetCopilotHardwareKey', data: '', type: REG_SZ, option: 'windows-ai-disable'}
+
+  # ================================================================
+  # disable-device-monitoring.yml — Disable Device Health Attestation Monitoring
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\DeviceHealthAttestationService', value: 'EnableDeviceHealthAttestationService', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # enhance-privacy-remnants.yml — Enhance Privacy Remnants
+  # ================================================================
+  # Advertising ID, machine wide copy
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Bluetooth', value: 'AllowAdvertising', data: '0', type: REG_DWORD}
+  # Tailored experiences with diagnostic data, current user + new users
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy', value: 'TailoredExperiencesWithDiagnosticDataEnabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKU\.DEFAULT\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy', value: 'TailoredExperiencesWithDiagnosticDataEnabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKU\.DEFAULT\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack', value: 'ShowedToastAtLevel', data: '1', type: REG_DWORD}
+  # ControlSet001 mirror of the DiagTrack autologger
+  - !registryValue: {path: 'HKLM\SYSTEM\ControlSet001\Control\WMI\AutoLogger\AutoLogger-Diagtrack-Listener', value: 'Start', data: '0', type: REG_DWORD}
+  # Language preference sync
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Language', value: 'Enabled', data: '0', type: REG_DWORD}
+  # Widgets open on hover (widgets itself is already disabled)
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Feeds', value: 'ShellFeedsTaskbarOpenOnHover', data: '0', type: REG_DWORD}
+  # Wi-Fi Sense / Hotspot 2.0 reporting. Manual mobile hotspot keeps working.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WcmSvc\wifinetworkmanager\config', value: 'AutoConnectAllowedOEM', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WlanSvc\AnqpCache', value: 'OsuRegistrationStatus', data: '0', type: REG_DWORD}
+  # Linguistic data upload
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\TextInput', value: 'AllowLinguisticDataCollection', data: '0', type: REG_DWORD}
+  # Shell web content evaluation (SmartScreen is disabled separately)
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost', value: 'EnableWebContentEvaluation', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost\EnableWebContentEvaluation', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost', value: 'PreventOverride', data: '0', type: REG_DWORD}
+  # SmartGlass second screen (dead feature)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\SmartGlass', value: 'UserAuthPolicy', data: '0', type: REG_DWORD}
+  # Cross-device continue / projection / phone link data channels
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'EnableCdp', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Connect', value: 'AllowProjectionToPC', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\System', value: 'EnableMmx', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-rsop-logging.yml — Disable RSoP Logging
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'RSoPLogging', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-speech-auto-updates.yml — Disable Automatic Updates Of Speech Data
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Speech', value: 'AllowSpeechModelUpdate', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-tailored-experiences.yml — Do Not Use Diagnostic Data For Tailored Experiences
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy', value: 'TailoredExperiencesWithDiagnosticDataEnabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent', value: 'DisableTailoredExperiencesWithDiagnosticData', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # disable-web-lang-list-access.yml — Disable Website Access to Language List
+  # ================================================================
+  - !registryValue: {path: 'HKCU\Control Panel\International\User Profile', value: 'HttpAcceptLanguageOptOut', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # disable-win-error-reporting.yml — Disable Windows Error Reporting
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', value: 'Disabled', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\PCHealth\ErrorReporting', value: 'DoReport', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', value: 'Disabled', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', value: 'DontShowUI', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\PCHealth\ErrorReporting', value: 'ShowUI', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', value: 'LoggingDisabled', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', value: 'DontSendAdditionalData', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Component Based Servicing', value: 'DisableWerReporting', data: '1', type: REG_DWORD}
+  # Do not send a Windows error report when a generic driver is installed
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Settings', value: 'DisableSendGenericDriverNotFoundToWER', data: '1', type: REG_DWORD}
+  # Prevent error report when a driver requests additional software during install
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceInstall\Settings', value: 'DisableSendRequestAdditionalSoftwareToWER', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # disallow-user-activity-upload.yml — Disallow Upload and Publish of User Activities
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'UploadUserActivities', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System', value: 'PublishUserActivities', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # advertising/disable-advertising-info.yml — Disable Advertising ID
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\AdvertisingInfo', value: 'DisabledByGroupPolicy', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # advertising/disable-sync-provider-notifs.yml — Disable Sync Provider Notifications
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowSyncProviderNotifications', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # cloud/disable-setting-sync.yml — Disable Settings Sync
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync', value: 'DisableSettingSync', data: '2', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync', value: 'DisableSettingSyncUserOverride', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync', value: 'DisableSyncOnPaidNetwork', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\SettingSync', value: 'DisableWindowsSettingSync', data: '2', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Personalization', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\BrowserSettings', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Credentials', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Accessibility', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Windows', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync', value: 'SyncPolicy', data: '5', type: REG_DWORD}
+
+  # ================================================================
+  # cloud/disable-suggest-ways-to-finish-setup.yml — Disable Suggested Ways to Finish Setup
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement', value: 'ScoobeSystemSettingEnabled', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # cloud/disallow-message-cloud-sync.yml — Disallow Message Service Cloud Sync
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Messaging', value: 'AllowMessageSync', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # telemetry/disable-activation-telemetry.yml — Disable KMS Telemetry
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\CurrentVersion\Software Protection Platform', value: 'NoGenTicket', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # telemetry/disable-ceip.yml — Disable Customer Experience Improvement Program
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\AppV\CEIP', value: 'CEIPEnable', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\SQMClient\Windows', value: 'CEIPEnable', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # telemetry/disable-diagnostic-tracing.yml — Disable Diagnostic Tracing
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Diagnostics\Performance', value: 'DisableDiagnosticTracing', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # telemetry/disable-dotnet-cli-telemetry.yml — Disable .NET CLI Telemetry
+  # ================================================================
+  - !cmd: {command: 'setx DOTNET_CLI_TELEMETRY_OPTOUT 1'}
+
+  # ================================================================
+  # telemetry/disable-input-telemetry.yml — Disable Input Telemetry
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\InputPersonalization', value: 'RestrictImplicitInkCollection', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\InputPersonalization', value: 'RestrictImplicitTextCollection', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\InputPersonalization\TrainedDataStore', value: 'HarvestContacts', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Personalization\Settings', value: 'AcceptedPrivacyPolicy', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\TabletPC', value: 'PreventHandwritingDataSharing', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\HandwritingErrorReports', value: 'PreventHandwritingErrorReports', data: '1', type: REG_DWORD}
+  # Disable typing insights
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Input\Settings', value: 'InsightsEnabled', data: '0', type: REG_DWORD}
+  # Disable improve inking and typing recognition
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Input\TIPC', value: 'Enabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Input\TIPC', value: 'Enabled', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # telemetry/defender-cloud-telemetry.yml — Limit Defender Cloud Telemetry
+  # ================================================================
+  # Applies to both Defender options: stop cloud reporting and sample upload
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet', value: 'SpynetReporting', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet', value: 'SubmitSamplesConsent', data: '2', type: REG_DWORD}
+  # defender-disable: flip the protection switches as a second safety net
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet', value: 'DisableBlockAtFirstSeen', data: '1', type: REG_DWORD, option: 'defender-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\MpEngine', value: 'MpEnablePus', data: '0', type: REG_DWORD, option: 'defender-disable'}
+  # enable Defender: restore the two switches to their Windows defaults
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Spynet', value: 'DisableBlockAtFirstSeen', data: '0', type: REG_DWORD, option: '!defender-disable'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\MpEngine', value: 'MpEnablePus', data: '1', type: REG_DWORD, option: '!defender-disable'}
+
+  # ================================================================
+  # telemetry/disable-telemetry-remnants.yml — Disable Remaining Telemetry Services
+  # ================================================================
+  # Data collection platform, absent on some builds so errors are ignored.
+  - !service: {name: 'DcpSvc', operation: change, startup: 4, ignoreErrors: true}
+  # 32-bit mirror of the compatibility appraiser policies
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\AppCompat', value: 'DisableEngine', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\AppCompat', value: 'SbEnable', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\AppCompat', value: 'DisablePCA', data: '1', type: REG_DWORD}
+  # SQM autologger, unrelated to the event log
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\AutoLogger\SQMLogger', value: 'Start', data: '0', type: REG_DWORD}
+  # Do not download device metadata from the network
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata', value: 'PreventDeviceMetadataFromNetwork', data: '1', type: REG_DWORD}
+  # current path of the experimentation switch
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\System', value: 'AllowExperimentation', data: '0', type: REG_DWORD}
+  # Wi-Fi Sense / hotspot reporting defaults
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowAutoConnectToWiFiSenseHotspots', value: 'value', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowWiFiHotSpotReporting', value: 'value', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # telemetry/disallow-data-collection.yml — Disallow Telemetry and Data Collection
+  # ================================================================
+  # Stop DiagTrack service to add the changes
+  - !service: {name: 'DiagTrack', operation: stop, ignoreErrors: true}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack', value: 'ShowedToastAtLevel', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection', value: 'AllowTelemetry', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection', value: 'MaxTelemetryAllowed', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\DataCollection', value: 'AllowTelemetry', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Policies\DataCollection', value: 'AllowTelemetry', data: '0', type: REG_DWORD}
+  # Misc
+  - !registryValue: {path: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack\EventTranscriptKey', value: 'EnableEventTranscript', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\Software\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack\EventTranscriptKey', value: 'MiniTraceSlotEnabled', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\Windows\DataCollection', value: 'AllowDeviceNameInTelemetry', data: '0', type: REG_DWORD}
+  # Disable & clear logger
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\Diagtrack-Listener', value: 'Start', data: '0', type: REG_DWORD}
+  - !cmd: {command: 'del "%ProgramData%\Microsoft\Diagnosis\ETLLogs\AutoLogger\DiagTrack*" "%ProgramData%\Microsoft\Diagnosis\ETLLogs\ShutdownLogger\DiagTrack*" > nul 2>&1'}

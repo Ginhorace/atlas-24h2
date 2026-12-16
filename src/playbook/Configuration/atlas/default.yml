@@ -1,0 +1,18 @@
+---
+title: Defaults
+description: Run default AtlasFolder scripts
+actions:
+  - !writeStatus: {status: 'Applying default Atlas Folder settings'}
+  # DEFAULT.reg state library is now seeded via atlas\default-registry.yml
+  # (no external .reg file is imported at install time anymore)
+  # - !cmd:
+  #   command: 'reg import .\DEFAULT.reg'
+  #   exeDir: true
+  #   wait: true
+  #   runas: currentUserElevated
+  - !powerShell:
+    command: '.\install\Set_Defaults.ps1'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    handleExitCodes: { "!0": halt }

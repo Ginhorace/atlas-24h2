@@ -1,0 +1,83 @@
+---
+title: Services and Drivers
+description: Configures services and drivers to reduce background system resource utilization
+onUpgrade: false
+actions:
+  # ----------------------------------
+  # - Potential references           -
+  # - Mostly upon IoT recommendation -
+  # ----------------------------------
+  # https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004
+  # https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server
+  # https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services
+
+  # Back up default Windows services & drivers
+  - !powerShell:
+    command: '.\install\Backup_Services.ps1 -Type Windows'
+    wait: true
+    exeDir: true
+
+  ##############################################################################################
+  ## SCRIPTS                                                                                  ##
+  ##############################################################################################
+
+  # File sharing is intentionally NOT disabled here: this build keeps the SMB
+  # server usable. Run scripts\启用SMB服务.ps1 afterwards to verify every link.
+
+  - !writeStatus: {status: 'Disabling Location'}
+
+  # Search indexing is fully disabled further below (see the WSearch service
+  # entries). File search is handled by Listary / Everything instead of WSearch.
+
+  ##############################################################################################
+  ## SERVICES                                                                                 ##
+  ##############################################################################################
+
+  - !writeStatus: {status: 'Configuring services'}
+
+    # ------ Microsoft recommendation - 'OK to disable' ------
+  - !service: {name: 'OneSyncSvc', operation: change, startup: 4}
+  - !service: {name: 'TrkWks', operation: change, startup: 4}
+  - !service: {name: 'PcaSvc', operation: change, startup: 4}
+  - !service: {name: 'DiagTrack', operation: change, startup: 4}
+    # Diagnostics Execution Service + WAP Push Message Routing: telemetry side services.
+    # Both are trigger-start by default and may be missing on newer builds,
+    # so ignoreErrors is set to keep the task from aborting.
+  - !service: {name: 'diagsvc', operation: change, startup: 4, ignoreErrors: true}
+  - !service: {name: 'dmwappushservice', operation: change, startup: 4, ignoreErrors: true}
+
+    # ------ Microsoft recommendation - 'Do not disable' -----
+  - !service: {name: 'diagnosticshub.standardcollector.service', operation: change, startup: 4}
+  - !service: {name: 'WerSvc', operation: change, startup: 4} 
+
+    # ------- Microsoft recommendation - 'No guidance' ------
+  - !service: {name: 'wercplsupport', operation: change, startup: 4}
+  - !service: {name: 'UCPD', operation: change, startup: 4}
+
+    # ------ Windows Search indexer (replaced by Listary / Everything) ------
+  - !service: {name: 'WSearch', operation: change, startup: 4, option: 'disable-search-indexing'}
+  - !service: {name: 'WSearch', operation: stop, ignoreErrors: true, option: 'disable-search-indexing'}
+
+    # ------ Printing (no printer on this machine) ------
+  - !service: {name: 'Spooler', operation: change, startup: 4}
+  - !service: {name: 'Spooler', operation: stop, ignoreErrors: true}
+
+    # ------ Superfetch / SysMain (prefetching disabled on purpose) ------
+  - !service: {name: 'SysMain', operation: change, startup: 4}
+  - !service: {name: 'SysMain', operation: stop, ignoreErrors: true}
+
+    # ------ Connected Devices Platform (cross-device experiences) ------
+    # Lowered to manual only: Phone Link / nearby sharing can still trigger it on demand.
+    # CDPUserSvc is per-user and already trigger-start, so it is left alone.
+  - !service: {name: 'CDPSvc', operation: change, startup: 3}
+
+  ##############################################################################################
+  ## DRIVERS                                                                                  ##
+  ##############################################################################################
+
+  - !writeStatus: {status: 'Configuring drivers'}
+
+  - !service: {name: 'GpuEnergyDrv', operation: change, startup: 4}
+    # NetBios support can be enabled with the file sharing script
+  - !service: {name: 'NetBT', operation: change, startup: 4}
+  - !service: {name: 'Telemetry', operation: change, startup: 4}

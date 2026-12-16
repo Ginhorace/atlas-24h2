@@ -1,0 +1,82 @@
+---
+title: Misc Tweaks
+description: Miscellaneous tweaks which do not fit into other categories.
+actions:
+  # ================================================================
+  # rebuild-perf-counters.yml — Rebuild Performance Counters
+  # ================================================================
+  - !run: {exe: 'lodctr', args: '/r'}
+  - !run: {exe: 'lodctr', args: '/r'}
+  - !run: {exe: 'winmgmt', args: '/resyncperf'}
+
+  # ================================================================
+  # create-shortcuts.yml — Create Shortcuts
+  # ================================================================
+  - !powerShell:
+    command: '.\install\Create_Shortcuts.ps1'
+    exeDir: true
+    wait: true
+
+  # ================================================================
+  # add-newUser-script.yml — Add New_Users.ps1 to RunOnce
+  # ================================================================
+  - !registryValue:
+    path: 'HKU\AME_UserHive_Default\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce'
+    value: 'RunScript'
+    data: |
+      powershell -EP Bypass -NoP & """$([Environment]::GetFolderPath('Windows'))\AtlasModules\Scripts\New_Users.ps1"""
+    type: REG_SZ
+
+  # ================================================================
+  # script-power.yml — Configure Power Settings (done late on purpose)
+  # ================================================================
+  # Disable power saving features
+  - !powerShell:
+    command: |
+      Import-Module (Join-Path $env:windir 'AtlasModules\Scripts\Modules\Settings\Settings.psm1') -Force
+      Set-AtlasSetting -Name PowerSaving -Mode Disabled
+    exeDir: true
+    wait: true
+    weight: 20
+    runas: currentUserElevated
+    option: 'disable-power-saving'
+    handleExitCodes: { "!0": halt }
+  # Disable Fast Startup
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power', value: 'HiberbootEnabled', data: '0', type: REG_DWORD}
+  # Set 'Balanced' power scheme if keeping power saving
+  - !run: {exe: 'powercfg.exe', args: '/setactive "381b4222-f694-41f0-9685-ff5bb260df2e"', option: '!disable-power-saving'}
+
+  # ================================================================
+  # script-phone-link.yml — Configure Phone Link
+  # 安装默认禁用由 Settings 默认项完成；仅取消选项时恢复启用
+  # ================================================================
+  - !powerShell:
+    command: |
+      Import-Module (Join-Path $env:windir 'AtlasModules\Scripts\Modules\Settings\Settings.psm1') -Force
+      Set-AtlasSetting -Name PhoneLink -Mode Enabled
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    option: '!disable-phone-link'
+    handleExitCodes: { "!0": halt }
+
+  # ================================================================
+  # enable-notifications.yml — Enable Notifications
+  # ================================================================
+  # Notifications were turned off at the start of the playbook; this re-enables them.
+  - !cmd:
+    command: 'install\Enable_Notifications.cmd'
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+
+  # ================================================================
+  # config-oem-information.yml — Configure OEM Information
+  # ================================================================
+  - !powerShell:
+    command: '.\install\Set_OEM_Information.ps1'
+    exeDir: true
+    wait: true
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'Manufacturer', data: 'Atlas Team', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'SupportURL', data: 'https://discord.atlasos.net', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'SupportPhone', data: 'https://github.com/Atlas-OS/Atlas', type: REG_SZ}

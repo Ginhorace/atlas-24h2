@@ -1,0 +1,73 @@
+---
+title: Performance Tweaks
+description: Tweaks for improving the performance of Windows, such as responsiveness, latency, etc.
+actions:
+  # ================================================================
+  # config-automatic-maintenance.yml — Configure Automatic Maintenance
+  # ================================================================
+  # Automatic maintenance is needed for auto-defrag/TRIM and more.
+  # https://www.elevenforum.com/t/enable-or-disable-automatic-maintenance-to-wake-up-computer-in-windows-11.16690/
+  - !registryValue:
+    path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Task Scheduler\Maintenance'
+    value: 'WakeUp'
+    data: '0'
+    type: REG_DWORD
+
+  # ================================================================
+  # disable-fth.yml — Disable Fault Tolerant Heap (FTH)
+  # ================================================================
+  # https://devblogs.microsoft.com/oldnewthing/20120125-00/?p=8463
+  # Reset & disable FTH for AMD64 (panel toggle mirrors the value via Settings FaultTolerantHeap)
+  - !run: {exe: 'rundll32.exe', args: 'fthsvc.dll,FthSysprepSpecialize', cpuArch: 'X64'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\FTH', value: 'Enabled', data: '0', type: REG_DWORD, cpuArch: 'X64'}
+
+  # ================================================================
+  # respect-power-modes-search.yml — Respect Power Modes Windows Search Indexing
+  # ================================================================
+  # Respects current power mode for indexing to prevent battery drainage
+  - !registryValue:
+    path: 'HKLM\Software\Microsoft\Windows Search\Gather\Windows\SystemIndex'
+    value: 'RespectPowerModes'
+    data: '1'
+    type: REG_DWORD
+    option: 'disable-search-indexing'
+  # Keep Windows Search enabled when the user unchecks "disable search indexing"
+  - !powerShell:
+    command: |
+      Import-Module (Join-Path $env:windir 'AtlasModules\Scripts\Modules\Settings\Settings.psm1') -Force
+      Set-AtlasSetting -Name SearchIndexing -Mode Full
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    option: '!disable-search-indexing'
+    handleExitCodes: { "!0": halt }
+
+  # ================================================================
+  # system/optimize-ntfs.yml — Optimize NTFS
+  # ================================================================
+  # https://docs.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil
+  # Disable last access information on directories, performance/privacy
+  - !run: {exe: 'fsutil', args: 'behavior set disablelastaccess 1'}
+  # Disable the creation of 8.3 character-length file names on FAT- and NTFS-formatted volumes
+  - !run: {exe: 'fsutil', args: '8dot3name set 1'}
+
+  # ================================================================
+  # system/disable-service-host-split.yml — Disable Service Host Splitting
+  # ================================================================
+  # Disables Service Host splitting for lower RAM usage and process count,
+  # excluding XBOX services to fix issues with Game Bar.
+  # https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring
+  - !powerShell:
+    command: '.\install\Disable_Service_Host_Split.ps1'
+    exeDir: true
+    wait: true
+
+  # ================================================================
+  # system/win32-priority-separation.yml — Prioritize Foreground Applications
+  # ================================================================
+  # Short quantum, variable, high foreground boost
+  - !registryValue:
+    path: 'HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl'
+    value: 'Win32PrioritySeparation'
+    data: '38'
+    type: REG_DWORD

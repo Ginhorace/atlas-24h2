@@ -1,0 +1,130 @@
+---
+title: Tweaks Root Playbook File
+description: Runs all of the Atlas playbook tweaks
+actions:
+  # ------------------------- NOTES ------------------------- #
+
+  # - Each root folder has its own AME Wizard status
+  # - You can disable a certain YAML file by commenting it out
+  # - The playbook files are ran in order
+  # - Each root category is a root folder name
+  # - Comments for the individual playbook files have no text
+  #   length limit, although keep it reasonable
+
+  # ----------------------- END NOTES ----------------------- #
+
+
+
+  # -----------------------------------------------------
+  #                      Networking
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # Tweaks for modifying network settings, which can lead
+  # to improving network performance, security, etc.
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running networking tweaks'}
+  - !task: {path: 'tweaks\networking.yml'}
+
+
+
+  # -----------------------------------------------------
+  #                      Performance
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # Tweaks for improving the performance of Windows, such as
+  # responsiveness, latency, etc.
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running performance tweaks'}
+  # Removed on purpose: config-mmcss (SystemResponsiveness=10 showed no benefit),
+  # disable-game-bar, and disable-paging (likely placebo).
+  - !task: {path: 'tweaks\performance.yml'}
+
+
+
+  # -----------------------------------------------------
+  #                        Privacy
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # Tweaks for disabling spying/tracking on Windows so
+  # that you have more privacy.
+  #
+  # Also includes disabling features that are commonly
+  # related to impacting privacy, like advertising.
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running privacy tweaks'}
+  - !task: {path: 'tweaks\privacy.yml'}
+  # Removed on purpose: per-app telemetry (nvidia/office) is applied by _local\check-*-telemetry.ps1
+  # after the software is installed, since the driver / Office do not exist yet at playbook time.
+
+
+
+  # -----------------------------------------------------
+  #                          QOL
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # QoL stands for Quality of Life, and are general
+  # modifications designed for making Windows easier and
+  # more pleasant to use for more advanced general users.
+  #
+  # QoL tweaks can be anything, but they are mostly to do
+  # with modifying the graphical user interface (GUI).
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running QoL tweaks'}
+  - !task: {path: 'tweaks\qol.yml'}
+  # Removed on purpose: taskbar pins (left to user), taskbar alignment (centred), add-context-menu items,
+  # UAC secure desktop (kept default), force-end-shutdown-apps, enable-verbose-messages, disable-folders-this-pc.
+
+  # -----------------------------------------------------
+  #                       Security
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # These tweaks aim to enhance Windows' security, upon
+  # its defaults.
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running security tweaks'}
+  - !task: {path: 'tweaks\security.yml'}
+
+
+
+  # -----------------------------------------------------
+  #                        Debloat
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # Tweaks for debloating Windows, which could be for
+  # storage space or convenience.
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running debloating tweaks'}
+  - !task: {path: 'tweaks\debloat.yml'}
+
+
+
+  # -----------------------------------------------------
+  #                        Scripts
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # These are playbook files that run external PowerShell
+  # or batch scripts for more advanced operations.
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running scripts'}
+  - !task: {path: 'tweaks\scripts.yml'}
+
+
+
+  # -----------------------------------------------------
+  #                         Misc
+  # -----------------------------------------------------
+  # >>> Description <<<
+  #
+  # Miscellaneous tweaks which do not fit into other
+  # categories.
+  # -----------------------------------------------------
+  - !writeStatus: {status: 'Running miscellaneous tweaks'}
+  # NTP time sync removed on purpose: it depends on the network and can stall the run
+  - !task: {path: 'tweaks\misc.yml'}

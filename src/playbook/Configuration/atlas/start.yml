@@ -1,0 +1,25 @@
+---
+title: Initial Configuration
+description: Performs the preliminary configuration
+actions:
+  - !writeStatus: {status: 'Setting the environment'}
+  - !powerShell:
+    wait: true
+    exeDir: true
+    command: '.\install\Set_Atlas_Path.ps1'
+
+  ################ NO LOCAL BUILD ################
+
+  # DirectPlay is disabled by default; intentionally not enabled.
+  - !writeStatus: {status: 'Disabling SmbDirect'}
+  - !run: {exe: 'DISM.exe', args: '/Online /Disable-Feature /FeatureName:"SmbDirect" /NoRestart', weight: 30, ignoreErrors: true}
+
+  - !writeStatus: {status: 'Disabling Windows Media Player'}
+  - !run: {exe: 'DISM.exe', args: '/Online /Disable-Feature /FeatureName:"WindowsMediaPlayer" /NoRestart', weight: 30, ignoreErrors: true}
+
+  - !run: {exe: 'DISM.exe', args: '/Online /Remove-Capability /CapabilityName:"App.StepsRecorder~~~~0.0.1.0" /NoRestart', weight: 30, onUpgrade: false}
+
+  - !writeStatus: {status: 'Cleaning the component store'}
+  - !run: {exe: 'DISM.exe', args: '/Online /Cleanup-Image /StartComponentCleanup', weight: 50}
+
+  ################ END NO LOCAL BUILD ################

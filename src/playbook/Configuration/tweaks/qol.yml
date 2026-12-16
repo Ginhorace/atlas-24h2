@@ -1,0 +1,379 @@
+﻿---
+title: QoL Tweaks
+description: General modifications designed for making Windows easier and more pleasant to use.
+actions:
+  # ================================================================
+  # bcdedit-tweaks.yml — Configure Boot Configuration
+  # ================================================================
+  - !run: {exe: 'bcdedit', args: '/timeout 10'}
+  - !run: {exe: 'bcdedit', args: '/set bootmenupolicy legacy'}
+
+  # ================================================================
+  # best-wallpaper-quality.yml — Disable Wallpaper Compression
+  # ================================================================
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'JPEGImportQuality', data: '100', type: REG_DWORD}
+
+  # ================================================================
+  # config-start-menu.yml — Configure Start Menu
+  # ================================================================
+  # Start menu policy keys are written by Settings StartMenu.
+  # Set start menu pins
+  - !taskKill: {name: 'StartMenuExperienceHost', ignoreErrors: true}
+  - !powerShell:
+    command: '.\install\Set_Start_Menu.ps1'
+    exeDir: true
+    wait: true
+  - !appx: {operation: clearCache, name: 'Microsoft.Windows.StartMenuExperienceHost*'}
+
+  # ================================================================
+  # config-windows-ink-workspace.yml — Configure Windows Ink Workspace
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\PenWorkspace', value: 'PenWorkspaceAppSuggestionsEnabled', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-mouse-accel.yml — Disable Mouse Acceleration
+  # ================================================================
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseSpeed', data: '0', type: REG_SZ}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseThreshold1', data: '0', type: REG_SZ}
+  - !registryValue: {path: 'HKCU\Control Panel\Mouse', value: 'MouseThreshold2', data: '0', type: REG_SZ}
+
+  # ================================================================
+  # disable-settings-tips.yml — Disable Settings Tips
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\PolicyManager\default\Settings\AllowOnlineTips', value: 'value', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'AllowOnlineTips', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-spell-checking.yml — Disable Spell Checking
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\TabletTip\1.7', value: 'EnableAutocorrection', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\TabletTip\1.7', value: 'EnableDoubleTapSpace', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\TabletTip\1.7', value: 'EnablePredictionSpaceInsertion', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\TabletTip\1.7', value: 'EnableSpellchecking', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\TabletTip\1.7', value: 'EnableTextPrediction', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-store-auto-updates.yml — Disable Automatic Updates for Apps in Store
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate', value: 'AutoDownload', data: '2', type: REG_DWORD}
+
+  # ================================================================
+  # disable-touch-keyboard-features.yml — Disable Unnecessary Touch Keyboard Settings
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\TabletTip\1.7', value: 'EnableAutoShiftEngage', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\TabletTip\1.7', value: 'EnableKeyAudioFeedback', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-touch-visual-feedback.yml — Disable Touch Visual Feedback
+  # ================================================================
+  - !registryValue: {path: 'HKCU\Control Panel\Cursors', value: 'GestureVisualization', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Control Panel\Cursors', value: 'ContactVisualization', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-usb-issues-notifications.yml — Disable 'Notify About USB Issues'
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Shell\USB', value: 'NotifyOnUsbErrors', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Shell\USB', value: 'NotifyOnWeakCharger', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # disable-windows-feedback.yml — Disable Windows Feedback
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Siuf\Rules', value: 'NumberOfSIUFInPeriod', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Siuf\Rules', value: 'PeriodInNanoSeconds', operation: delete}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection', value: 'DoNotShowFeedbackNotifications', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # do-not-reduce-sounds.yml — Do Not Reduce Sounds While in a Call
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Multimedia\Audio', value: 'UserDuckingPreference', data: '3', type: REG_DWORD}
+
+  # ================================================================
+  # hide-disabled-disconnected-sounds.yml — Hide Disabled and Disconnected Devices in Sounds Panel
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Multimedia\Audio\DeviceCpl', value: 'ShowDisconnectedDevices', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Multimedia\Audio\DeviceCpl', value: 'ShowHiddenDevices', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # show-all-tasks-control-panel.yml — Show All Tasks in Control Panel (God Mode)
+  # ================================================================
+  - !registryValue: {path: 'HKCR\CLSID\{D15ED2E1-C75B-443c-BD7C-FC03B2F08C17}', data: 'All Tasks', type: REG_SZ}
+  - !registryValue: {path: 'HKCR\CLSID\{D15ED2E1-C75B-443c-BD7C-FC03B2F08C17}', value: 'InfoTip', data: 'View list of all Control Panel tasks', type: REG_SZ}
+  - !registryValue: {path: 'HKCR\CLSID\{D15ED2E1-C75B-443c-BD7C-FC03B2F08C17}', value: 'System.ControlPanel.Category', data: '5', type: REG_SZ}
+  - !registryValue: {path: 'HKCR\CLSID\{D15ED2E1-C75B-443c-BD7C-FC03B2F08C17}\DefaultIcon', data: '%windir%\System32\imageres.dll,-27', type: REG_SZ}
+  - !registryValue: {path: 'HKCR\CLSID\{D15ED2E1-C75B-443c-BD7C-FC03B2F08C17}\Shell\Open\Command', data: 'explorer.exe shell:::{ED7BA470-8E54-465E-825C-99712043E01C}', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ControlPanel\NameSpace\{D15ED2E1-C75B-443c-BD7C-FC03B2F08C17}', data: 'All Tasks', type: REG_SZ}
+
+  # ================================================================
+  # disable-tips.yml — Disable Tips
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent', value: 'DisableSoftLanding', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # disable-win11-settings-banner.yml — Disable Windows 11 Settings Banner
+  # ================================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\ValueBanner.IdealStateFeatureControlProvider', value: 'ActivationType', data: '0', type: REG_DWORD, builds: [ '>=22000' ]}
+
+  # ================================================================
+  # disable-dynamic-lighting.yml — Disable Dynamic Lighting
+  # ================================================================
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Lighting', value: 'AmbientLightingEnabled', data: '0', type: REG_DWORD, builds: [ '>=22000' ]}
+
+  # ================================================================
+  # ================================================================
+  # appearance/blue-tooltips.yml — Change the Tooltip Color to Blue
+  # ================================================================
+  - !registryValue: {path: 'HKCU\Control Panel\Colors', value: 'InfoWindow', data: '246 253 255', type: REG_SZ}
+
+  # ================================================================
+  # appearance/atlas-theme.yml — Solid Colour Desktop Background
+  # ================================================================
+  - !registryValue: {path: 'HKCU\Control Panel\Colors', value: 'Background', data: '45 125 154', type: REG_SZ}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'Wallpaper', operation: delete}
+  - !powerShell:
+    command: '.\install\Set_Solid_Color_Wallpaper.ps1'
+    wait: true
+    exeDir: true
+    runas: currentUserElevated
+  - !registryValue: {path: 'HKU\AME_UserHive_Default\Control Panel\Colors', value: 'Background', data: '45 125 154', type: REG_SZ}
+  - !registryValue: {path: 'HKU\AME_UserHive_Default\Control Panel\Desktop', value: 'Wallpaper', operation: delete}
+  # Lockscreen: keep the stock image, drop overlay hints and the rotating feed.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Personalization', value: 'LockScreenOverlaysDisabled', data: '1', type: REG_DWORD, onUpgrade: false}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenEnabled', data: '0', type: REG_DWORD, onUpgrade: false}
+  - !powerShell:
+    command: '.\install\Disable_Lock_Screen_Overlay.ps1'
+    exeDir: true
+    wait: true
+    onUpgrade: false
+
+  # ================================================================
+  # appearance/disallow-theme-changes.yml — Disallow Themes to Change Certain Personalized Features
+  # ================================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes', value: 'ThemeChangesMousePointers', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes', value: 'ThemeChangesDesktopIcons', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # windows-update/* — Windows Update tweaks
+  # ================================================================
+  # disable-nagging / disable-insider / disable-auto-reboot / disable-driver-coinstallers
+  # registry values are written by Settings AutomaticUpdates
+  # disable-msrt-telemetry.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\MRT', value: 'DontReportInfectionInformation', type: REG_DWORD, data: '1'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\RemovalTools\MpGears', value: 'HeartbeatTrackingIndex', type: REG_DWORD, data: '0'}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\RemovalTools\MpGears', value: 'SpyNetReportingLocation', type: REG_MULTI_SZ, data: ''}
+  # disable-feature-updates.yml
+  - !powerShell:
+    command: '.\install\Set_Windows_Update_Version.ps1'
+    exeDir: true
+    wait: true
+  # disable-auto-updates.yml
+  - !powerShell:
+    command: |
+      Import-Module (Join-Path $env:windir 'AtlasModules\Scripts\Modules\Settings\Settings.psm1') -Force
+      Set-AtlasSetting -Name AutomaticUpdates -Mode Disabled
+    exeDir: true
+    wait: true
+    runas: currentUserElevated
+    option: 'auto-updates-disable'
+    handleExitCodes: { "!0": halt }
+
+  # ================================================================
+  # ease-of-access/* — Ease of Access tweaks
+  # ================================================================
+  # disable-always-read-section.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Ease of Access', value: 'selfscan', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Ease of Access', value: 'selfvoice', data: '0', type: REG_DWORD}
+  # disable-annoying-features-shortcuts.yml
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\HighContrast', value: 'Flags', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\Keyboard Response', value: 'Flags', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\MouseKeys', value: 'Flags', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\StickyKeys', value: 'Flags', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\ToggleKeys', value: 'Flags', data: '0', type: REG_DWORD}
+  - !registryKey: {path: 'HKCU\Control Panel\Input Method\Hot Keys\00000104'}
+  - !registryValue: {path: 'HKCU\Keyboard Layout\Toggle', value: 'Layout Hotkey', data: '3', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Keyboard Layout\Toggle', value: 'Language Hotkey', data: '3', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Keyboard Layout\Toggle', value: 'Hotkey', data: '3', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Narrator\NoRoam', value: 'WinEnterLaunchEnabled', data: '0', type: REG_DWORD}
+  # disable-making-touch-easier.yml
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\SlateLaunch', value: 'LaunchAT', data: '0', type: REG_DWORD}
+  # disable-warning-sounds.yml
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility', value: 'Warning Sounds', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility', value: 'Sound on Activation', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Control Panel\Accessibility\SoundSentry', value: 'WindowsEffect', data: '0', type: REG_SZ}
+
+  # ================================================================
+  # taskbar/* — Taskbar tweaks
+  # ================================================================
+  # cmd-win-x.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'DontUsePowerShellOnWinX', data: '1', type: REG_DWORD}
+  # disable-copilot.yml (builds + option)
+  - !registryValue: {path: 'HKCU\Software\Policies\Microsoft\Windows\WindowsCopilot', value: 'TurnOffWindowsCopilot', data: '1', type: REG_DWORD, builds: [ '>=22000' ], option: 'windows-ai-disable'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowCopilotButton', data: '0', type: REG_DWORD, builds: [ '>=22000' ], option: 'windows-ai-disable'}
+  # disable-desktop-peek.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'DisablePreviewDesktop', data: '1', type: REG_DWORD}
+  # disable-news-and-interests.yml (values are written by Settings Widgets)
+  - !taskKill: {name: 'explorer'}
+  - !run: {exe: 'explorer.exe', runas: 'currentUser', wait: false}
+  # disable-tablet-mode.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ImmersiveShell', value: 'SignInMode', data: '1', type: REG_DWORD}
+  # disable-windows-chat.yml (builds)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Chat', value: 'ChatIcon', data: '3', type: REG_DWORD, builds: [ '>=22000' ]}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'TaskbarMn', data: '0', type: REG_DWORD, builds: [ '>=22000' ]}
+  # end-task.yml (builds >22000)
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\TaskbarDeveloperSettings', value: 'TaskbarEndTask', data: '1', type: REG_DWORD, builds: [ '>22000' ]}
+  # hide-meet-now.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'HideSCAMeetNow', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'HideSCAMeetNow', data: '1', type: REG_DWORD}
+  # hide-task-view.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\MultiTaskingView\AllUpView', value: 'Enabled', operation: delete}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowTaskViewButton', data: '0', type: REG_DWORD}
+  # hide-widgets-button.yml (builds)
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'TaskbarDa', data: '0', type: REG_DWORD, builds: [ '>=22000' ]}
+
+  # ================================================================
+  # explorer/* — File Explorer tweaks
+  # ================================================================
+  # always-more-details-transfer.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\OperationStatusManager', value: 'EnthusiastMode', data: '1', type: REG_DWORD}
+  # disable-invalid-shortcuts-search.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoResolveSearch', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoResolveTrack', data: '1', type: REG_DWORD}
+  # disable-check-boxes.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'AutoCheckSelect', data: '0', type: REG_DWORD}
+  # full-context-on-more-than-15-items.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer', value: 'MultipleInvokePromptMinimum', data: '100', type: REG_DWORD}
+  # hide-frequently-used-items.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer', value: 'ShowFrequent', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer', value: 'ShowRecent', data: '0', type: REG_DWORD}
+  # import-power-plan.yml
+  - !registryValue: {path: 'HKCR\powerscheme\DefaultIcon', value: '', data: '%windir%\System32\powercpl.dll,1', type: REG_SZ}
+  - !registryValue: {path: 'HKCR\powerscheme\Shell\open\command', value: '', data: 'powercfg /import "%1"', type: REG_SZ}
+  - !registryValue: {path: 'HKCR\.pow', value: '', data: 'powerscheme', type: REG_SZ}
+  - !registryValue: {path: 'HKCR\.pow', value: 'FriendlyTypeName', data: 'Power Scheme', type: REG_SZ}
+  # extend-cache.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer', value: 'Max Cached Icons', data: '4096', type: REG_SZ}
+  # minimize-mouse-hover-time.yml
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'MouseHoverTime', data: '20', type: REG_SZ}
+  # no-internet-open-with.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoInternetOpenWith', data: '1', type: REG_DWORD}
+  # open-to-this-pc.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'LaunchTo', data: '1', type: REG_DWORD}
+  # remove-previous-versions.yml
+  - !registryKey: {path: 'HKCR\AllFilesystemObjects\shellex\PropertySheetHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryKey: {path: 'HKCR\CLSID\{450D8FBA-AD25-11D0-98A8-0800361B1103}\shellex\PropertySheetHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryKey: {path: 'HKCR\Directory\shellex\PropertySheetHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryKey: {path: 'HKCR\Drive\shellex\PropertySheetHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryKey: {path: 'HKCR\AllFilesystemObjects\shellex\ContextMenuHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryKey: {path: 'HKCR\CLSID\{450D8FBA-AD25-11D0-98A8-0800361B1103}\shellex\ContextMenuHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryKey: {path: 'HKCR\Directory\shellex\ContextMenuHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryKey: {path: 'HKCR\Drive\shellex\ContextMenuHandlers\{596AB062-B4D2-4215-9F74-E9109B0A8153}'}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer', value: 'NoPreviousVersionsPage', operation: delete}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\PreviousVersions', value: 'DisableLocalPage', operation: delete}
+  # show-files.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'Hidden', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'HideFileExt', data: '0', type: REG_DWORD}
+  # classic-search.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\CLSID\{1d64637d-31e9-4b06-9124-e83fb178ac6e}\TreatAs', value: '', data: '{64bc32b5-4eec-4de7-972d-bd8bd0324537}', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\WOW6432Node\CLSID\{1d64637d-31e9-4b06-9124-e83fb178ac6e}\TreatAs', value: '', data: '{64bc32b5-4eec-4de7-972d-bd8bd0324537}', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\WOW6432Node\Classes\CLSID\{1d64637d-31e9-4b06-9124-e83fb178ac6e}\TreatAs', value: '', data: '{64bc32b5-4eec-4de7-972d-bd8bd0324537}', type: REG_SZ}
+  # dont-show-office-files.yml (builds)
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer', value: 'ShowCloudFilesInQuickAccess', data: '0', type: REG_DWORD, builds: [ '>=22000' ]}
+  # debloat-send-to.yml
+  - !powerShell:
+    command: '& $env:windir\AtlasModules\Scripts\ScriptWrappers\Debloat_Send_To_Context_Menu.ps1 -AtlasDefault'
+    wait: true
+    runas: currentUserElevated
+  # enable-long-paths.yml
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', value: 'LongPathsEnabled', data: '1', type: REG_DWORD}
+
+  # ================================================================
+  # explorer/remove-context-menus/* — Remove Context Menu items
+  # ================================================================
+  # cast-to-device.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked', value: '{7AD84985-87B4-4a16-BE58-8B72A5B390F7}', data: '', type: REG_SZ}
+  # include-in-library.yml
+  - !registryKey: {path: 'HKCR\Folder\ShellEx\ContextMenuHandlers\Library Location'}
+  # new-bitmap.yml
+  - !registryKey: {path: 'HKCR\.bmp\ShellNew'}
+  # new-rtf.yml
+  - !registryKey: {path: 'HKCR\.rtf\ShellNew'}
+  # paint-3D.yml
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.3mf\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.bmp\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.fbx\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.gif\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.jfif\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.jpe\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.jpeg\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.jpg\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.png\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.tif\Shell\3D Edit'}
+  - !registryKey: {path: 'HKCR\SystemFileAssociations\.tiff\Shell\3D Edit'}
+  # share.yml
+  - !registryKey: {path: 'HKCR\*\shellex\ContextMenuHandlers\ModernSharing'}
+  - !registryKey: {path: 'HKCR\AllFilesystemObjects\shellex\ContextMenuHandlers\ModernSharing'}
+  # troubleshooting-compat.yml
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked', value: '{1d27f844-3a1f-4410-85ac-14651078412d}', data: '', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked', value: '{1d27f844-3a1f-4410-85ac-14651078412d}', data: '', type: REG_SZ}
+  # ================================================================
+  # shell/* — Shell tweaks
+  # ================================================================
+  # alt-tab-open-windows.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'MultiTaskingAltTabFilter', data: '3', type: REG_DWORD}
+  # disable-aero-shake.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'DisallowShaking', data: '1', type: REG_DWORD}
+  # disable-low-disk-warning.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer', value: 'NoLowDiskSpaceChecks', data: '1', type: REG_DWORD}
+  # disable-menu-delay.yml
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'MenuShowDelay', data: '0', type: REG_SZ}
+  # disable-network-location-wizard.yml
+  - !registryKey: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Network\NewNetworkWindowOff', operation: add}
+  # set-unpinned-notification-items.yml
+  - !taskKill: {name: 'explorer'}
+  - !registryValue: {path: 'HKCU\Control Panel\Quick Actions\Control Center\Unpinned', value: 'Microsoft.QuickAction.Connect', data: '', type: REG_NONE, builds: [ '<22000' ]}
+  - !registryValue: {path: 'HKCU\Control Panel\Quick Actions\Control Center\Unpinned', value: 'Microsoft.QuickAction.Location', data: '', type: REG_NONE, builds: [ '<22000' ]}
+  - !registryValue: {path: 'HKCU\Control Panel\Quick Actions\Control Center\Unpinned', value: 'Microsoft.QuickAction.ScreenClipping', data: '', type: REG_NONE, builds: [ '<22000' ]}
+  - !registryValue: {path: 'HKCU\Control Panel\Quick Actions\Control Center\QuickActionsStateCapture', value: 'Toggles', data: 'Toggles,Microsoft.QuickAction.BlueLightReduction:false,Microsoft.QuickAction.AllSettings:false,Microsoft.QuickAction.Project:false', type: REG_SZ, builds: [ '<22000' ]}
+  - !registryValue: {path: 'HKCU\Control Panel\Quick Actions\Control Center\Unpinned', value: 'Microsoft.QuickAction.Cast', data: '', type: REG_NONE, builds: [ '>=22000' ]}
+  - !registryValue: {path: 'HKCU\Control Panel\Quick Actions\Control Center\Unpinned', value: 'Microsoft.QuickAction.NearShare', data: '', type: REG_NONE, builds: [ '>=22000' ]}
+  - !registryValue: {path: 'HKCU\Control Panel\Quick Actions\Control Center\QuickActionsStateCapture', value: 'Toggles', data: 'Toggles,Microsoft.QuickAction.BlueLightReduction:false,Microsoft.QuickAction.Accessibility:false,Microsoft.QuickAction.ProjectL2:false', type: REG_SZ, builds: [ '>=22000' ]}
+  - !run: {exe: 'explorer.exe', runas: 'currentUser', wait: false}
+  # restore-old-context-menu.yml (builds; key is written by Settings OldContextMenu)
+  - !powerShell:
+    command: '.\install\Restore_Old_Context_Menu.ps1'
+    exeDir: true
+    oobe: only
+    builds: [ '>=22000' ]
+  # disable-nearby-sharing.yml
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CDP\SettingsPage', value: 'BluetoothLastDisabledNearShare', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CDP', value: 'NearShareChannelUserAuthzPolicy', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\CDP', value: 'CdpSessionUserAuthzPolicy', data: '1', type: REG_DWORD}
+  # config-autorun.yml
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers', value: 'DisableAutoplay', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\EventHandlersDefaultSelection\CameraAlternate', value: 'MSTakeNoAction', data: '', type: REG_NONE}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\EventHandlersDefaultSelection\StorageOnArrival', value: 'MSTakeNoAction', data: '', type: REG_NONE}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\UserChosenExecuteHandlers\CameraAlternate\ShowPicturesOnArrival', value: 'MSTakeNoAction', data: '', type: REG_NONE}
+  - !registryValue: {path: 'HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers\UserChosenExecuteHandlers\StorageOnArrival', value: 'MSTakeNoAction', data: '', type: REG_NONE}
+
+  # ================================================================
+  # startup-shutdown/* — Startup / shutdown tweaks
+  # ================================================================
+  # decrease-shutdown-time.yml
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'HungAppTimeout', data: '2000', type: REG_SZ}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'WaitToKillAppTimeOut', data: '2000', type: REG_SZ}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control', value: 'WaitToKillServiceTimeout', data: '2000', type: REG_SZ}
+  # disable-startup-delay.yml
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Serialize', value: 'StartupDelayInMSec', data: '0', type: REG_DWORD}
+
+  # ================================================================
+  # system/* — System QoL tweaks
+  # ================================================================
+  # crash-control-qol.yml
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'AutoReboot', data: '0', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'CrashDumpEnabled', data: '3', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'LogEvent', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'DisplayParameters', data: '1', type: REG_DWORD}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl\StorageTelemetry', value: 'DeviceDumpEnabled', data: '0', type: REG_DWORD}
+  # disable-wpbt.yml
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager', value: 'DisableWpbtExecution', data: '1', type: REG_DWORD}
+  # low-level-hooks-timeout.yml
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'LowLevelHooksTimeout', data: '1000', type: REG_DWORD}

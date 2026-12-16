@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Playbook build output
+*.apbx
+*.apbx.tmp
+
+# sxsc toolchain (fetched on demand)
+_toolchain/
+src/playbook/playbook.zip
+scripts/改动核对/忽略规则.txt
+scripts/改动核对/改动清单.csv
